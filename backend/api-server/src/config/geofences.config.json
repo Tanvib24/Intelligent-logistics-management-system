@@ -1,0 +1,171 @@
+{
+  "geofences": [
+    {
+      "zone_id": "CONG_ZONE_001",
+      "zone_name": "Downtown Congestion Zone",
+      "zone_type": "CONGESTION_ZONE",
+      "severity": "HIGH",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [
+          [28.6139, 77.2090],
+          [28.6150, 77.2090],
+          [28.6150, 77.2110],
+          [28.6139, 77.2110],
+          [28.6139, 77.2090]
+        ]
+      },
+      "rules": {
+        "speed_limit_kmph": 20,
+        "max_dwell_time_minutes": 15,
+        "active_hours": {
+          "start": "08:00",
+          "end": "20:00"
+        },
+        "active_days": ["MON", "TUE", "WED", "THU", "FRI"]
+      },
+      "metadata": {
+        "description": "High traffic area during business hours",
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "zone_id": "CONG_ZONE_002",
+      "zone_name": "Market Area Congestion",
+      "zone_type": "CONGESTION_ZONE",
+      "severity": "MEDIUM",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [
+          [28.6200, 77.2200],
+          [28.6220, 77.2200],
+          [28.6220, 77.2230],
+          [28.6200, 77.2230],
+          [28.6200, 77.2200]
+        ]
+      },
+      "rules": {
+        "speed_limit_kmph": 30,
+        "max_dwell_time_minutes": 20,
+        "active_hours": {
+          "start": "10:00",
+          "end": "18:00"
+        },
+        "active_days": ["MON", "TUE", "WED", "THU", "FRI", "SAT"]
+      },
+      "metadata": {
+        "description": "Market area with moderate congestion",
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "zone_id": "WAREHOUSE_ZONE_001",
+      "zone_name": "Main Warehouse Zone",
+      "zone_type": "WAREHOUSE_ZONE",
+      "severity": "LOW",
+      "geometry": {
+        "type": "circle",
+        "center": [28.6100, 77.2000],
+        "radius_meters": 500
+      },
+      "rules": {
+        "speed_limit_kmph": 15,
+        "max_dwell_time_minutes": 60,
+        "expected_loading_time_minutes": 30,
+        "active_hours": {
+          "start": "06:00",
+          "end": "22:00"
+        },
+        "active_days": ["MON", "TUE", "WED", "THU", "FRI", "SAT"]
+      },
+      "metadata": {
+        "description": "Primary warehouse loading/unloading zone",
+        "warehouse_id": "WH_001",
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "zone_id": "RESTRICTED_ZONE_001",
+      "zone_name": "Low Bridge Area",
+      "zone_type": "RESTRICTED_ZONE",
+      "severity": "HIGH",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [
+          [28.6300, 77.2300],
+          [28.6310, 77.2300],
+          [28.6310, 77.2320],
+          [28.6300, 77.2320],
+          [28.6300, 77.2300]
+        ]
+      },
+      "rules": {
+        "speed_limit_kmph": 25,
+        "max_dwell_time_minutes": 5,
+        "vehicle_restrictions": {
+          "max_height_meters": 3.5,
+          "max_weight_kg": 10000,
+          "prohibited_vehicle_types": ["heavy-truck"]
+        },
+        "active_hours": {
+          "start": "00:00",
+          "end": "23:59"
+        },
+        "active_days": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+      },
+      "metadata": {
+        "description": "Height restricted area - low bridge",
+        "restriction_reason": "Infrastructure limitation",
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "zone_id": "RESTRICTED_ZONE_002",
+      "zone_name": "Residential No-Heavy-Vehicle Zone",
+      "zone_type": "RESTRICTED_ZONE",
+      "severity": "MEDIUM",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [
+          [28.6400, 77.2400],
+          [28.6420, 77.2400],
+          [28.6420, 77.2430],
+          [28.6400, 77.2430],
+          [28.6400, 77.2400]
+        ]
+      },
+      "rules": {
+        "speed_limit_kmph": 30,
+        "max_dwell_time_minutes": 10,
+        "vehicle_restrictions": {
+          "prohibited_vehicle_types": ["heavy-truck", "trailer"],
+          "allowed_hours": {
+            "start": "22:00",
+            "end": "06:00"
+          }
+        },
+        "active_hours": {
+          "start": "00:00",
+          "end": "23:59"
+        },
+        "active_days": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+      },
+      "metadata": {
+        "description": "Residential area with heavy vehicle restrictions",
+        "restriction_reason": "Noise and safety regulations",
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      }
+    }
+  ],
+  "metadata": {
+    "version": "1.0.0",
+    "last_updated": "2026-01-01T00:00:00Z",
+    "total_zones": 5,
+    "notes": "Phase-1 static geofence configuration. No dynamic updates. Modify this file and restart service to update zones."
+  }
+}

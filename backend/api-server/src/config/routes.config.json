@@ -1,0 +1,129 @@
+{
+  "routes": [
+    {
+      "route_id": "ROUTE_001",
+      "route_name": "Main Highway Route",
+      "route_type": "FASTEST",
+      "origin": {
+        "name": "Warehouse A",
+        "coordinates": [28.6100, 77.2000]
+      },
+      "destination": {
+        "name": "Delivery Point B",
+        "coordinates": [28.6500, 77.2500]
+      },
+      "waypoints": [
+        {"lat": 28.6200, "lng": 77.2100, "name": "Checkpoint 1"},
+        {"lat": 28.6300, "lng": 77.2200, "name": "Checkpoint 2"},
+        {"lat": 28.6400, "lng": 77.2400, "name": "Checkpoint 3"}
+      ],
+      "characteristics": {
+        "estimated_duration_minutes": 45,
+        "estimated_distance_km": 25,
+        "road_quality": "GOOD",
+        "traffic_pattern": "MODERATE",
+        "suitable_for_vehicle_types": ["mini-truck", "truck", "heavy-truck"]
+      },
+      "restrictions": {
+        "max_vehicle_height_meters": 4.5,
+        "max_vehicle_weight_kg": 25000,
+        "time_restrictions": null
+      },
+      "metadata": {
+        "description": "Primary route via main highway",
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "route_id": "ROUTE_002",
+      "route_name": "Inner City Route",
+      "route_type": "SAFE",
+      "origin": {
+        "name": "Warehouse A",
+        "coordinates": [28.6100, 77.2000]
+      },
+      "destination": {
+        "name": "Delivery Point B",
+        "coordinates": [28.6500, 77.2500]
+      },
+      "waypoints": [
+        {"lat": 28.6150, "lng": 77.2050, "name": "Inner Road 1"},
+        {"lat": 28.6250, "lng": 77.2150, "name": "Inner Road 2"},
+        {"lat": 28.6350, "lng": 77.2350, "name": "Inner Road 3"}
+      ],
+      "characteristics": {
+        "estimated_duration_minutes": 60,
+        "estimated_distance_km": 22,
+        "road_quality": "FAIR",
+        "traffic_pattern": "LOW",
+        "suitable_for_vehicle_types": ["mini-truck", "truck"]
+      },
+      "restrictions": {
+        "max_vehicle_height_meters": 3.5,
+        "max_vehicle_weight_kg": 15000,
+        "time_restrictions": null
+      },
+      "metadata": {
+        "description": "Safer route through inner city roads, avoids congestion zones",
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "route_id": "ROUTE_003",
+      "route_name": "Heavy Vehicle Bypass",
+      "route_type": "HEAVY_VEHICLE",
+      "origin": {
+        "name": "Warehouse A",
+        "coordinates": [28.6100, 77.2000]
+      },
+      "destination": {
+        "name": "Delivery Point B",
+        "coordinates": [28.6500, 77.2500]
+      },
+      "waypoints": [
+        {"lat": 28.6050, "lng": 77.2050, "name": "Bypass Entry"},
+        {"lat": 28.6100, "lng": 77.2300, "name": "Bypass Mid"},
+        {"lat": 28.6450, "lng": 77.2450, "name": "Bypass Exit"}
+      ],
+      "characteristics": {
+        "estimated_duration_minutes": 55,
+        "estimated_distance_km": 28,
+        "road_quality": "GOOD",
+        "traffic_pattern": "LOW",
+        "suitable_for_vehicle_types": ["heavy-truck", "trailer"]
+      },
+      "restrictions": {
+        "max_vehicle_height_meters": 5.0,
+        "max_vehicle_weight_kg": 40000,
+        "time_restrictions": null
+      },
+      "metadata": {
+        "description": "Designated route for heavy vehicles, avoids restricted zones",
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      }
+    }
+  ],
+  "route_assignments": {
+    "ROUTE_001": {
+      "primary": true,
+      "fallbacks": ["ROUTE_002", "ROUTE_003"]
+    },
+    "ROUTE_002": {
+      "primary": false,
+      "fallbacks": ["ROUTE_001"]
+    },
+    "ROUTE_003": {
+      "primary": false,
+      "fallbacks": ["ROUTE_001"]
+    }
+  },
+  "metadata": {
+    "version": "1.0.0",
+    "last_updated": "2026-01-01T00:00:00Z",
+    "total_routes": 3,
+    "notes": "Phase-1 static route configuration. Routes are predefined labels with waypoints. No dynamic pathfinding."
+  }
+}
