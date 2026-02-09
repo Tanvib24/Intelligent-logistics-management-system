@@ -25,7 +25,7 @@ router.use(authenticate);
 // POST /api/vehicles - Register vehicle
 router.post(
   '/',
-  authorize(UserRole.ADMIN),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN),
   validateBody(registerVehicleSchema),
   registerVehicle
 );
@@ -33,7 +33,7 @@ router.post(
 // GET /api/vehicles/available - Get available vehicles
 router.get(
   '/available',
-  authorize(UserRole.ADMIN),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN),
   validateQuery(availableVehiclesQuerySchema),
   getAvailableVehicles
 );
@@ -41,7 +41,7 @@ router.get(
 // POST /api/vehicles/:vehicleId/assign-driver - Assign driver to vehicle
 router.post(
   '/:vehicleId/assign-driver',
-  authorize(UserRole.ADMIN),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN),
   validateBody(assignDriverToVehicleSchema),
   assignDriverToVehicle
 );
@@ -49,14 +49,14 @@ router.post(
 // GET /api/vehicles/:vehicleId - Get vehicle details
 router.get(
   '/:vehicleId',
-  authorize(UserRole.ADMIN, UserRole.DRIVER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.DRIVER),
   getVehicle
 );
 
 // GET /api/vehicles - List vehicles (with caching)
 router.get(
   '/',
-  authorize(UserRole.ADMIN, UserRole.MSME_SELLER, UserRole.MSME_BUYER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MSME_SELLER, UserRole.MSME_BUYER),
   validateQuery(listVehiclesQuerySchema),
   cacheVehicleList(),
   listVehicles

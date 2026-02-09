@@ -28,7 +28,7 @@ router.use(authenticate);
 // POST /api/warehouses - Register warehouse
 router.post(
   '/',
-  authorize(UserRole.ADMIN, UserRole.MSME_SELLER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MSME_SELLER),
   validateBody(registerWarehouseSchema),
   registerWarehouse
 );
@@ -36,7 +36,7 @@ router.post(
 // PUT /api/warehouses/:warehouseId - Update warehouse
 router.put(
   '/:warehouseId',
-  authorize(UserRole.ADMIN, UserRole.MSME_SELLER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MSME_SELLER),
   validateBody(updateWarehouseSchema),
   updateWarehouse
 );
@@ -44,7 +44,7 @@ router.put(
 // POST /api/warehouses/:warehouseId/stock-in - Record stock in
 router.post(
   '/:warehouseId/stock-in',
-  authorize(UserRole.ADMIN, UserRole.MSME_SELLER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MSME_SELLER),
   validateBody(stockInSchema),
   recordStockIn
 );
@@ -52,7 +52,7 @@ router.post(
 // POST /api/warehouses/:warehouseId/reserve-stock - Reserve stock
 router.post(
   '/:warehouseId/reserve-stock',
-  authorize(UserRole.ADMIN, UserRole.MSME_SELLER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MSME_SELLER),
   validateBody(reserveStockSchema),
   reserveStock
 );
@@ -60,7 +60,7 @@ router.post(
 // POST /api/warehouses/:warehouseId/stock-out - Approve stock out
 router.post(
   '/:warehouseId/stock-out',
-  authorize(UserRole.ADMIN, UserRole.MSME_SELLER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MSME_SELLER),
   validateBody(stockOutSchema),
   approveStockOut
 );
@@ -68,14 +68,14 @@ router.post(
 // GET /api/warehouses/:warehouseId - Get warehouse details
 router.get(
   '/:warehouseId',
-  authorize(UserRole.ADMIN, UserRole.MSME_SELLER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MSME_SELLER),
   getWarehouse
 );
 
 // GET /api/warehouses - List warehouses
 router.get(
   '/',
-  authorize(UserRole.ADMIN, UserRole.MSME_SELLER, UserRole.MSME_BUYER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MSME_SELLER, UserRole.MSME_BUYER),
   validateQuery(listWarehousesQuerySchema),
   listWarehouses
 );

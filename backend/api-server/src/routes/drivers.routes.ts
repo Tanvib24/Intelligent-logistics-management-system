@@ -19,7 +19,7 @@ router.use(authenticate);
 // GET /api/drivers/available - Get available drivers
 router.get(
   '/available',
-  authorize(UserRole.ADMIN),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN),
   validateQuery(availableDriversQuerySchema),
   getAvailableDrivers
 );
@@ -27,7 +27,7 @@ router.get(
 // GET /api/drivers/:driverId - Get driver details
 router.get(
   '/:driverId',
-  authorize(UserRole.ADMIN, UserRole.DRIVER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.DRIVER),
   checkDriverOwnership('driverId'),
   getDriver
 );
@@ -35,7 +35,7 @@ router.get(
 // GET /api/drivers/:driverId/current-shipment - Get driver's current shipment
 router.get(
   '/:driverId/current-shipment',
-  authorize(UserRole.ADMIN, UserRole.DRIVER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.DRIVER),
   checkDriverOwnership('driverId'),
   getCurrentShipment
 );
@@ -43,7 +43,7 @@ router.get(
 // GET /api/drivers - List drivers (with caching)
 router.get(
   '/',
-  authorize(UserRole.ADMIN, UserRole.MSME_SELLER, UserRole.MSME_BUYER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MSME_SELLER, UserRole.MSME_BUYER),
   validateQuery(listDriversQuerySchema),
   cacheDriverList(),
   listDrivers

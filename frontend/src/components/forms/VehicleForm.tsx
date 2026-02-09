@@ -5,32 +5,57 @@ import { Button } from '../ui/Button';
 import { ValidationError, validateRequired, validatePositiveNumber, validateMinLength } from '../../utils/validation';
 
 interface VehicleFormData {
-  registration_number: string;
-  type: string;
-  capacity: string;
-  status: string;
-  current_location: string;
+  vehicleNumber: string;
+  vehicleType: string;
+  make: string;
+  model: string;
+  year: string;
+  capacity: {
+    weight: string;
+    volume?: string;
+  };
+  registrationExpiry: string;
+  insuranceExpiry: string;
+  pucExpiry: string;
+  fuelType: string;
 }
 
 interface VehicleFormProps {
   initialData?: any;
-  onSubmit: (data: VehicleFormData) => Promise<void>;
+  onSubmit: (data: any) => Promise<void>;
   onCancel: () => void;
 }
 
-const statusOptions = [
-  { value: 'available', label: 'Available' },
-  { value: 'in_use', label: 'In Use' },
-  { value: 'maintenance', label: 'Maintenance' },
+const vehicleTypeOptions = [
+  { value: 'mini_truck', label: 'Mini Truck' },
+  { value: 'light_truck', label: 'Light Truck' },
+  { value: 'medium_truck', label: 'Medium Truck' },
+  { value: 'heavy_truck', label: 'Heavy Truck' },
+  { value: 'trailer', label: 'Trailer' },
+];
+
+const fuelTypeOptions = [
+  { value: 'diesel', label: 'Diesel' },
+  { value: 'petrol', label: 'Petrol' },
+  { value: 'cng', label: 'CNG' },
+  { value: 'electric', label: 'Electric' },
 ];
 
 export const VehicleForm = ({ initialData, onSubmit, onCancel }: VehicleFormProps) => {
   const [formData, setFormData] = useState<VehicleFormData>({
-    registration_number: initialData?.registration_number || '',
-    type: initialData?.type || '',
-    capacity: initialData?.capacity?.toString() || '',
-    status: initialData?.status || 'available',
-    current_location: initialData?.current_location || '',
+    vehicleNumber: initialData?.vehicleNumber || '',
+    vehicleType: initialData?.vehicleType || 'light_truck',
+    make: initialData?.make || '',
+    model: initialData?.model || '',
+    year: initialData?.year?.toString() || new Date().getFullYear().toString(),
+    capacity: {
+      weight: initialData?.capacity?.weight?.toString() || '',
+      volume: initialData?.capacity?.volume?.toString() || '',
+    },
+    registrationExpiry: initialData?.registrationExpiry || '',
+    insuranceExpiry: initialData?.insuranceExpiry || '',
+    pucExpiry: initialData?.pucExpiry || '',
+    fuelType: initialData?.fuelType || 'diesel',
   });
 
   const [errors, setErrors] = useState<ValidationError>({});
@@ -39,32 +64,29 @@ export const VehicleForm = ({ initialData, onSubmit, onCancel }: VehicleFormProp
   const validate = (): boolean => {
     const newErrors: ValidationError = {};
 
-    const regError = validateRequired(formData.registration_number, 'Registration number');
+    // Vehicle number validation (format: XX-00-XX-0000)
+    const regError = validateRequired(formData.vehicleNumber, 'Vehicle number');
     if (regError) {
-      newErrors.registration_number = regError;
-    } else {
-      const minError = validateMinLength(formData.registration_number, 3, 'Registration number');
-      if (minError) newErrors.registration_number = minError;
+      newErrors.vehicleNumber = regError;
+    } else if (!/^[A-Z]{2}-\d{2}-[A-Z]{2}-\d{4}$/.test(formData.vehicleNumber)) {
+      newErrors.vehicleNumber = 'Vehicle number must follow format: XX-00-XX-0000 (e.g., MH-12-AB-1234)';
     }
 
-    const typeError = validateRequired(formData.type, 'Vehicle type');
-    if (typeError) {
-      newErrors.type = typeError;
-    } else {
-      const minError = validateMinLength(formData.type, 2, 'Vehicle type');
-      if (minError) newErrors.type = minError;
-    }
-
-    const capacityError = validateRequired(formData.capacity, 'Capacity');
+    if (!formData.make) newErrors.make = 'Make is required';
+    if (!formData.model) newErrors.model = 'Model is required';
+    if (!formData.year) newErrors.year = 'Year is required';
+    
+    const capacityError = validateRequired(formData.capacity.weight, 'Capacity (weight)');
     if (capacityError) {
-      newErrors.capacity = capacityError;
+      newErrors.capacity_weight = capacityError;
     } else {
-      const posError = validatePositiveNumber(formData.capacity, 'Capacity');
-      if (posError) newErrors.capacity = posError;
+      const posError = validatePositiveNumber(formData.capacity.weight, 'Capacity (weight)');
+      if (posError) newErrors.capacity_weight = posError;
     }
 
-    const statusError = validateRequired(formData.status, 'Status');
-    if (statusError) newErrors.status = statusError;
+    if (!formData.registrationExpiry) newErrors.registrationExpiry = 'Registration expiry is required';
+    if (!formData.insuranceExpiry) newErrors.insuranceExpiry = 'Insurance expiry is required';
+    if (!formData.pucExpiry) newErrors.pucExpiry = 'PUC expiry is required';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -77,7 +99,23 @@ export const VehicleForm = ({ initialData, onSubmit, onCancel }: VehicleFormProp
 
     setLoading(true);
     try {
-      await onSubmit(formData);
+      // Transform data to match API format
+      const submitData = {
+        vehicleNumber: formData.vehicleNumber.toUpperCase(),
+        vehicleType: formData.vehicleType,
+        make: formData.make,
+        model: formData.model,
+        year: parseInt(formData.year),
+        capacity: {
+          weight: parseFloat(formData.capacity.weight),
+          volume: formData.capacity.volume ? parseFloat(formData.capacity.volume) : undefined,
+        },
+        registrationExpiry: formData.registrationExpiry,
+        insuranceExpiry: formData.insuranceExpiry,
+        pucExpiry: formData.pucExpiry,
+        fuelType: formData.fuelType,
+      };
+      await onSubmit(submitData);
     } catch (error) {
       console.error('Form submission error:', error);
     } finally {
@@ -85,63 +123,141 @@ export const VehicleForm = ({ initialData, onSubmit, onCancel }: VehicleFormProp
     }
   };
 
-  const handleChange = (field: keyof VehicleFormData, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+  const handleChange = (field: string, value: string) => {
+    if (field.startsWith('capacity.')) {
+      const capacityField = field.split('.')[1] as 'weight' | 'volume';
+      setFormData(prev => ({
+        ...prev,
+        capacity: { ...prev.capacity, [capacityField]: value }
+      }));
+      if (errors[`capacity_${capacityField}`]) {
+        setErrors(prev => ({ ...prev, [`capacity_${capacityField}`]: '' }));
+      }
+    } else {
+      setFormData(prev => ({ ...prev, [field]: value }));
+      if (errors[field]) {
+        setErrors(prev => ({ ...prev, [field]: '' }));
+      }
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <Input
-        label="Registration Number"
+        label="Vehicle Number (e.g., MH-12-AB-1234)"
         required
-        value={formData.registration_number}
-        onChange={(e) => handleChange('registration_number', e.target.value)}
-        error={errors.registration_number}
+        value={formData.vehicleNumber}
+        onChange={(e) => handleChange('vehicleNumber', e.target.value)}
+        error={errors.vehicleNumber}
         disabled={loading}
-        placeholder="e.g., ABC-1234"
-      />
-
-      <Input
-        label="Vehicle Type"
-        required
-        value={formData.type}
-        onChange={(e) => handleChange('type', e.target.value)}
-        error={errors.type}
-        disabled={loading}
-        placeholder="e.g., Truck, Van, Motorcycle"
-      />
-
-      <Input
-        label="Capacity (kg)"
-        type="number"
-        required
-        value={formData.capacity}
-        onChange={(e) => handleChange('capacity', e.target.value)}
-        error={errors.capacity}
-        disabled={loading}
-        placeholder="e.g., 1000"
+        placeholder="MH-12-AB-1234"
       />
 
       <Select
-        label="Status"
+        label="Vehicle Type"
         required
-        value={formData.status}
-        onChange={(e) => handleChange('status', e.target.value)}
-        options={statusOptions}
-        error={errors.status}
+        value={formData.vehicleType}
+        onChange={(e) => handleChange('vehicleType', e.target.value)}
+        options={vehicleTypeOptions}
+        error={errors.vehicleType}
         disabled={loading}
       />
 
+      <div className="grid grid-cols-2 gap-4">
+        <Input
+          label="Make"
+          required
+          value={formData.make}
+          onChange={(e) => handleChange('make', e.target.value)}
+          error={errors.make}
+          disabled={loading}
+          placeholder="e.g., Tata, Ashok Leyland"
+        />
+
+        <Input
+          label="Model"
+          required
+          value={formData.model}
+          onChange={(e) => handleChange('model', e.target.value)}
+          error={errors.model}
+          disabled={loading}
+          placeholder="e.g., LPT 1613"
+        />
+      </div>
+
       <Input
-        label="Current Location"
-        value={formData.current_location}
-        onChange={(e) => handleChange('current_location', e.target.value)}
-        error={errors.current_location}
+        label="Year"
+        type="number"
+        required
+        value={formData.year}
+        onChange={(e) => handleChange('year', e.target.value)}
+        error={errors.year}
         disabled={loading}
-        placeholder="Optional"
+        placeholder={new Date().getFullYear().toString()}
+      />
+
+      <div className="grid grid-cols-2 gap-4">
+        <Input
+          label="Capacity - Weight (kg)"
+          type="number"
+          required
+          value={formData.capacity.weight}
+          onChange={(e) => handleChange('capacity.weight', e.target.value)}
+          error={errors.capacity_weight}
+          disabled={loading}
+          placeholder="e.g., 5000"
+        />
+
+        <Input
+          label="Capacity - Volume (m³) (Optional)"
+          type="number"
+          value={formData.capacity.volume}
+          onChange={(e) => handleChange('capacity.volume', e.target.value)}
+          error={errors.capacity_volume}
+          disabled={loading}
+          placeholder="e.g., 20"
+        />
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        <Input
+          label="Registration Expiry"
+          type="date"
+          required
+          value={formData.registrationExpiry}
+          onChange={(e) => handleChange('registrationExpiry', e.target.value)}
+          error={errors.registrationExpiry}
+          disabled={loading}
+        />
+
+        <Input
+          label="Insurance Expiry"
+          type="date"
+          required
+          value={formData.insuranceExpiry}
+          onChange={(e) => handleChange('insuranceExpiry', e.target.value)}
+          error={errors.insuranceExpiry}
+          disabled={loading}
+        />
+
+        <Input
+          label="PUC Expiry"
+          type="date"
+          required
+          value={formData.pucExpiry}
+          onChange={(e) => handleChange('pucExpiry', e.target.value)}
+          error={errors.pucExpiry}
+          disabled={loading}
+        />
+      </div>
+
+      <Select
+        label="Fuel Type"
+        value={formData.fuelType}
+        onChange={(e) => handleChange('fuelType', e.target.value)}
+        options={fuelTypeOptions}
+        error={errors.fuelType}
+        disabled={loading}
       />
 
       <div className="flex justify-end gap-3 pt-4">

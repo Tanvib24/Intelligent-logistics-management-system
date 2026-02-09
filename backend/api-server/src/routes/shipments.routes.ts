@@ -26,7 +26,7 @@ router.use(authenticate);
 // POST /api/shipments - Create shipment
 router.post(
   '/',
-  authorize(UserRole.ADMIN, UserRole.MSME_SELLER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MSME_SELLER),
   validateBody(createShipmentSchema),
   createShipment
 );
@@ -34,7 +34,7 @@ router.post(
 // POST /api/shipments/:shipmentId/assign-driver - Assign driver
 router.post(
   '/:shipmentId/assign-driver',
-  authorize(UserRole.ADMIN),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN),
   validateBody(assignDriverSchema),
   assignDriver
 );
@@ -42,7 +42,7 @@ router.post(
 // POST /api/shipments/:shipmentId/complete - Complete delivery
 router.post(
   '/:shipmentId/complete',
-  authorize(UserRole.DRIVER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.DRIVER),
   validateBody(completeDeliverySchema),
   completeDelivery
 );
@@ -50,21 +50,21 @@ router.post(
 // GET /api/shipments/:shipmentId - Get shipment details
 router.get(
   '/:shipmentId',
-  authorize(UserRole.ADMIN, UserRole.MSME_SELLER, UserRole.MSME_BUYER, UserRole.DRIVER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MSME_SELLER, UserRole.MSME_BUYER, UserRole.DRIVER),
   getShipment
 );
 
 // GET /api/shipments/:shipmentId/tracking - Get shipment tracking
 router.get(
   '/:shipmentId/tracking',
-  authorize(UserRole.ADMIN, UserRole.MSME_SELLER, UserRole.MSME_BUYER, UserRole.DRIVER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MSME_SELLER, UserRole.MSME_BUYER, UserRole.DRIVER),
   getShipmentTracking
 );
 
 // GET /api/shipments - List shipments (with caching)
 router.get(
   '/',
-  authorize(UserRole.ADMIN, UserRole.MSME_SELLER, UserRole.MSME_BUYER, UserRole.DRIVER),
+  authorize(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MSME_SELLER, UserRole.MSME_BUYER, UserRole.DRIVER),
   validateQuery(listShipmentsQuerySchema),
   cacheShipmentList(),
   listShipments
