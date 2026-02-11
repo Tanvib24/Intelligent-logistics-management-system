@@ -16,38 +16,40 @@ interface CacheStats {
 }
 
 class CacheService {
-  private redis: Redis;
+  private redis: Redis | null = null;
   private isConnected: boolean = false;
   private hits: number = 0;
   private misses: number = 0;
+  private inMemoryCache: Map<string, { value: any; expiry: number }> = new Map();
 
   constructor() {
-    const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
-    
-    this.redis = new Redis(redisUrl, {
-      retryStrategy: (times) => {
-        if (times > 10) {
-          console.error('Redis: Max retry attempts reached, stopping reconnection');
-          return null;
-        }
-        // Exponential backoff: 1s, 2s, 4s, 8s, 16s, max 30s
-        const delay = Math.min(times * 1000, 30000);
-        console.log(`Redis: Reconnecting in ${delay}ms (attempt ${times})`);
-        return delay;
-      },
-      maxRetriesPerRequest: 3,
-      enableReadyCheck: true,
-      lazyConnect: false,
-      keyPrefix: 'msme:'
-    });
+    // Only connect to Redis if explicitly configured (not localhost)
+    if (process.env.REDIS_URL && process.env.REDIS_URL !== 'redis://localhost:6379') {
+      const redisUrl = process.env.REDIS_URL;
+      
+      this.redis = new Redis(redisUrl, {
+        retryStrategy: (times) => {
+          if (times > 10) {
+            console.error('Redis: Max retry attempts reached, stopping reconnection');
+            return null;
+          }
+          const delay = Math.min(times * 1000, 30000);
+          console.log(`Redis: Reconnecting in ${delay}ms (attempt ${times})`);
+          return delay;
+        },
+        maxRetriesPerRequest: 3,
+        enableReadyCheck: true,
+        lazyConnect: false,
+        keyPrefix: 'msme:'
+      });
 
-    this.redis.on('connect', () => {
-      this.isConnected = true;
-      console.log('✅ Redis connected successfully');
-    });
+      this.redis.on('connect', () => {
+        this.isConnected = true;
+        console.log('✅ Redis connected successfully');
+      });
 
-    this.redis.on('ready', () => {
-      this.isConnected = true;
+      this.redis.on('ready', () => {
+        this.isConnected = true;
       console.log('✅ Redis ready to accept commands');
     });
 
@@ -64,6 +66,9 @@ class CacheService {
     this.redis.on('reconnecting', () => {
       console.log('🔄 Redis reconnecting...');
     });
+    } else {
+      console.log('📦 Cache: Using in-memory cache (Redis not configured)');
+    }
   }
 
   // Connection management
@@ -82,7 +87,13 @@ class CacheService {
 
   // Basic cache operations
   async get<T>(key: string): Promise<T | null> {
-    if (!this.isConnected) {
+    if (!this.redis || !this.isConnected) {
+      // Use in-memory cache
+      const cached = this.inMemoryCache.get(key);
+      if (cached && cached.expiry > Date.now()) {
+        this.hits++;
+        return cached.value;
+      }
       this.misses++;
       return null;
     }

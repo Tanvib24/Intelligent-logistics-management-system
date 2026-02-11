@@ -8,12 +8,17 @@ const poolConfig: PoolConfig = {
   user: process.env.DB_USER || 'postgres',
   password: process.env.DB_PASSWORD,
   
+  // SSL configuration for Supabase - required for pooler
+  ssl: process.env.DB_HOST?.includes('supabase') || process.env.DB_HOST?.includes('pooler') ? {
+    rejectUnauthorized: false
+  } : false,
+  
   // Connection pool settings for optimal performance
   min: parseInt(process.env.DB_POOL_MIN || '2'),
   max: parseInt(process.env.DB_POOL_MAX || '10'),
   
-  // Connection timeout settings
-  connectionTimeoutMillis: 5000,
+  // Increased timeout settings for Supabase pooler
+  connectionTimeoutMillis: 30000, // 30 seconds
   idleTimeoutMillis: 30000,
   
   // Statement timeout to prevent long-running queries
@@ -21,6 +26,10 @@ const poolConfig: PoolConfig = {
   
   // Query timeout
   query_timeout: 30000,
+  
+  // Keep alive for pooler
+  keepAlive: true,
+  keepAliveInitialDelayMillis: 10000,
 };
 
 // Create connection pool

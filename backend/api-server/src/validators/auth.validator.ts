@@ -14,8 +14,8 @@ export const registerSchema = Joi.object({
     'string.min': 'Name must be at least 2 characters',
     'any.required': 'Name is required',
   }),
-  role: Joi.string().valid('msme_owner', 'driver', 'admin').default('msme_owner').messages({
-    'any.only': 'Role must be one of: msme_owner, driver, admin',
+  role: Joi.string().valid('msme_owner', 'msme_seller', 'msme_buyer', 'driver', 'admin').default('msme_owner').messages({
+    'any.only': 'Role must be one of: msme_owner, msme_seller, msme_buyer, driver, admin',
   }),
 });
 
