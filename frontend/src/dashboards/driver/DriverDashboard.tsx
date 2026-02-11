@@ -307,8 +307,6 @@ export const DriverDashboard = () => {
                   <h1 className="text-2xl font-bold text-[#FFF3E6]">Driver Portal</h1>
                   <p className="text-[#FFF3E6]/70 text-sm">Varun Mundhada</p>
                 </div>
-                {/* Spacer for notification bell - keeps layout clean */}
-                <div className="w-16"></div>
                 <button 
                   onClick={() => setSidebarOpen(true)}
                   className="text-white p-2 hover:bg-white/10 rounded-lg transition-all"

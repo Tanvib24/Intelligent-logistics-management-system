@@ -140,9 +140,9 @@ export const DriverNotifications = () => {
 
   return (
     <>
-      {/* Toast Notification - Professional Positioning */}
+      {/* Toast Notification - Enterprise Positioning (Top Center) */}
       {toastNotification && (
-        <div className="fixed top-4 right-4 left-4 md:left-auto md:w-96 z-[60] animate-slide-down">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-[60] animate-slide-down">
           <div className={`bg-white rounded-xl shadow-2xl border-l-4 ${getPriorityColor(toastNotification.priority)} p-4 backdrop-blur-sm`}>
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5">
@@ -164,19 +164,21 @@ export const DriverNotifications = () => {
         </div>
       )}
 
-      {/* Notification Bell Icon - Professional Header Integration */}
-      <button
-        onClick={() => setShowPanel(!showPanel)}
-        className="fixed top-4 right-4 z-[55] bg-white text-[#5D4A3A] p-2.5 rounded-full shadow-lg hover:shadow-xl hover:bg-gray-50 transition-all border border-gray-200"
-        aria-label="Open notifications"
-      >
-        <Bell className="h-5 w-5" />
-        {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full min-w-[20px] h-5 px-1.5 flex items-center justify-center shadow-md">
-            {unreadCount > 9 ? '9+' : unreadCount}
-          </span>
-        )}
-      </button>
+      {/* Notification Bell Icon - Enterprise Header Integration (Inline with Header) */}
+      <div className="fixed top-6 right-20 z-[55]">
+        <button
+          onClick={() => setShowPanel(!showPanel)}
+          className="relative bg-white text-[#5D4A3A] p-2.5 rounded-full shadow-lg hover:shadow-xl hover:bg-gray-50 transition-all border border-gray-200 hover:scale-105"
+          aria-label="Open notifications"
+        >
+          <Bell className="h-5 w-5" />
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full min-w-[20px] h-5 px-1.5 flex items-center justify-center shadow-md animate-pulse">
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
+          )}
+        </button>
+      </div>
 
       {/* Notification Panel - Enterprise Design */}
       {showPanel && (
