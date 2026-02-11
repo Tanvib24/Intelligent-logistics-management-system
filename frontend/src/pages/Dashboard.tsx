@@ -3,14 +3,26 @@ import { Package, Truck, Users, TrendingUp } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import { DashboardStats } from '../types';
 import api from '../services/api';
+import { authService } from '../services/auth.service';
+import { DriverDashboard } from '../dashboards/driver/DriverDashboard';
+import { AdminDashboard } from '../dashboards/admin/AdminDashboard';
+import { SuperAdminDashboard } from '../dashboards/super_admin/SuperAdminDashboard';
+import { MsmeSellerDashboard } from '../dashboards/msme_seller/MsmeSellerDashboard';
+import { MsmeBuyerDashboard } from '../dashboards/msme_buyer/MsmeBuyerDashboard';
 
 export const Dashboard = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const user = authService.getCurrentUser();
 
   useEffect(() => {
-    fetchStats();
-  }, []);
+    // Only fetch stats for generic dashboard
+    if (user?.role && !['Driver', 'MSME_Seller', 'MSME_Buyer', 'Admin', 'Super_Admin'].includes(user.role)) {
+      fetchStats();
+    } else {
+      setLoading(false);
+    }
+  }, [user?.role]);
 
   const fetchStats = async () => {
     try {
@@ -24,12 +36,33 @@ export const Dashboard = () => {
     }
   };
 
+  // Route to role-specific dashboards
+  if (user?.role === 'Driver') {
+    return <DriverDashboard />;
+  }
+
+  if (user?.role === 'Admin') {
+    return <AdminDashboard />;
+  }
+
+  if (user?.role === 'Super_Admin') {
+    return <SuperAdminDashboard />;
+  }
+
+  if (user?.role === 'MSME_Seller') {
+    return <MsmeSellerDashboard />;
+  }
+
+  if (user?.role === 'MSME_Buyer') {
+    return <MsmeBuyerDashboard />;
+  }
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-4 text-text-muted">Loading...</p>
         </div>
       </div>
     );
@@ -40,57 +73,57 @@ export const Dashboard = () => {
       title: 'Total Shipments',
       value: stats?.totalShipments || 0,
       icon: Package,
-      color: 'bg-blue-500',
+      color: 'bg-primary',
       subtext: `${stats?.activeShipments || 0} active`,
     },
     {
       title: 'Delivered Today',
       value: stats?.deliveredToday || 0,
       icon: TrendingUp,
-      color: 'bg-green-500',
+      color: 'bg-green-600',
       subtext: `${stats?.pendingShipments || 0} pending`,
     },
     {
       title: 'Available Vehicles',
       value: stats?.availableVehicles || 0,
       icon: Truck,
-      color: 'bg-purple-500',
+      color: 'bg-purple-600',
       subtext: `${stats?.totalVehicles || 0} total`,
     },
     {
       title: 'Available Drivers',
       value: stats?.availableDrivers || 0,
       icon: Users,
-      color: 'bg-orange-500',
+      color: 'bg-primary-600',
       subtext: `${stats?.totalDrivers || 0} total`,
     },
   ];
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Dashboard</h1>
+      <h1 className="text-2xl sm:text-3xl font-bold text-text">Dashboard</h1>
       
       {/* Stats Grid - Responsive */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {statCards.map((stat) => {
           const Icon = stat.icon;
           return (
-            <Card key={stat.title} className="hover:shadow-lg transition-shadow">
+            <Card key={stat.title} className="hover:shadow-xl transition-shadow">
               <CardContent className="p-4 sm:p-6">
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs sm:text-sm font-medium text-gray-600 truncate">
+                    <p className="text-xs sm:text-sm font-medium text-text-muted truncate">
                       {stat.title}
                     </p>
-                    <p className="text-2xl sm:text-3xl font-bold text-gray-900 mt-1 sm:mt-2">
+                    <p className="text-2xl sm:text-3xl font-bold text-text mt-1 sm:mt-2">
                       {stat.value}
                     </p>
-                    <p className="text-xs sm:text-sm text-gray-500 mt-1 truncate">
+                    <p className="text-xs sm:text-sm text-text-muted mt-1 truncate">
                       {stat.subtext}
                     </p>
                   </div>
                   <div className={`${stat.color} p-2 sm:p-3 rounded-lg flex-shrink-0 ml-2`}>
-                    <Icon className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+                    <Icon className="h-5 w-5 sm:h-6 sm:w-6 text-text-dark" />
                   </div>
                 </div>
               </CardContent>
@@ -104,35 +137,35 @@ export const Dashboard = () => {
         {/* Recent Activity */}
         <Card>
           <CardHeader>
-            <h2 className="text-base sm:text-lg font-semibold text-gray-900">Recent Activity</h2>
+            <h2 className="text-base sm:text-lg font-semibold text-text">Recent Activity</h2>
           </CardHeader>
           <CardContent>
             <div className="space-y-3 sm:space-y-4">
-              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
-                <Package className="h-5 w-5 text-blue-600 flex-shrink-0" />
+              <div className="flex items-center space-x-3 p-3 bg-background-lighter rounded-lg">
+                <Package className="h-5 w-5 text-primary flex-shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">
+                  <p className="text-sm font-medium text-text truncate">
                     New shipment created
                   </p>
-                  <p className="text-xs text-gray-500">2 minutes ago</p>
+                  <p className="text-xs text-text-muted">2 minutes ago</p>
                 </div>
               </div>
-              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
-                <Truck className="h-5 w-5 text-green-600 flex-shrink-0" />
+              <div className="flex items-center space-x-3 p-3 bg-background-lighter rounded-lg">
+                <Truck className="h-5 w-5 text-green-500 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">
+                  <p className="text-sm font-medium text-text truncate">
                     Vehicle assigned to route
                   </p>
-                  <p className="text-xs text-gray-500">15 minutes ago</p>
+                  <p className="text-xs text-text-muted">15 minutes ago</p>
                 </div>
               </div>
-              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
-                <TrendingUp className="h-5 w-5 text-purple-600 flex-shrink-0" />
+              <div className="flex items-center space-x-3 p-3 bg-background-lighter rounded-lg">
+                <TrendingUp className="h-5 w-5 text-purple-500 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">
+                  <p className="text-sm font-medium text-text truncate">
                     Shipment delivered
                   </p>
-                  <p className="text-xs text-gray-500">1 hour ago</p>
+                  <p className="text-xs text-text-muted">1 hour ago</p>
                 </div>
               </div>
             </div>
@@ -142,25 +175,25 @@ export const Dashboard = () => {
         {/* Quick Actions */}
         <Card>
           <CardHeader>
-            <h2 className="text-base sm:text-lg font-semibold text-gray-900">Quick Actions</h2>
+            <h2 className="text-base sm:text-lg font-semibold text-text">Quick Actions</h2>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              <button className="p-3 sm:p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">
-                <Package className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600 mx-auto mb-2" />
-                <p className="text-xs sm:text-sm font-medium text-gray-900">New Shipment</p>
+              <button className="p-3 sm:p-4 bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded-lg transition-colors">
+                <Package className="h-5 w-5 sm:h-6 sm:w-6 text-primary mx-auto mb-2" />
+                <p className="text-xs sm:text-sm font-medium text-text">New Shipment</p>
               </button>
-              <button className="p-3 sm:p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
-                <Truck className="h-5 w-5 sm:h-6 sm:w-6 text-green-600 mx-auto mb-2" />
-                <p className="text-xs sm:text-sm font-medium text-gray-900">Add Vehicle</p>
+              <button className="p-3 sm:p-4 bg-green-900/20 hover:bg-green-900/30 border border-green-500/30 rounded-lg transition-colors">
+                <Truck className="h-5 w-5 sm:h-6 sm:w-6 text-green-500 mx-auto mb-2" />
+                <p className="text-xs sm:text-sm font-medium text-text">Add Vehicle</p>
               </button>
-              <button className="p-3 sm:p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors">
-                <Users className="h-5 w-5 sm:h-6 sm:w-6 text-purple-600 mx-auto mb-2" />
-                <p className="text-xs sm:text-sm font-medium text-gray-900">Add Driver</p>
+              <button className="p-3 sm:p-4 bg-purple-900/20 hover:bg-purple-900/30 border border-purple-500/30 rounded-lg transition-colors">
+                <Users className="h-5 w-5 sm:h-6 sm:w-6 text-purple-500 mx-auto mb-2" />
+                <p className="text-xs sm:text-sm font-medium text-text">Add Driver</p>
               </button>
-              <button className="p-3 sm:p-4 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors">
-                <TrendingUp className="h-5 w-5 sm:h-6 sm:w-6 text-orange-600 mx-auto mb-2" />
-                <p className="text-xs sm:text-sm font-medium text-gray-900">View Reports</p>
+              <button className="p-3 sm:p-4 bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded-lg transition-colors">
+                <TrendingUp className="h-5 w-5 sm:h-6 sm:w-6 text-primary mx-auto mb-2" />
+                <p className="text-xs sm:text-sm font-medium text-text">View Reports</p>
               </button>
             </div>
           </CardContent>

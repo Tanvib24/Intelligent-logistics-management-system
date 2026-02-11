@@ -8,7 +8,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     return (
       <div
         ref={ref}
-        className={clsx('bg-white rounded-lg shadow-md border border-gray-200', className)}
+        className={clsx('bg-card text-text rounded-lg shadow-lg border border-primary/20 hover:border-primary/40 transition-all duration-200', className)}
         {...props}
       />
     );
@@ -22,7 +22,7 @@ export const CardHeader = forwardRef<HTMLDivElement, CardProps>(
     return (
       <div
         ref={ref}
-        className={clsx('px-6 py-4 border-b border-gray-200', className)}
+        className={clsx('px-4 py-3 md:px-6 md:py-4 border-b border-primary/20', className)}
         {...props}
       />
     );
@@ -36,7 +36,7 @@ export const CardContent = forwardRef<HTMLDivElement, CardProps>(
     return (
       <div
         ref={ref}
-        className={clsx('px-6 py-4', className)}
+        className={clsx('px-4 py-3 md:px-6 md:py-4', className)}
         {...props}
       />
     );

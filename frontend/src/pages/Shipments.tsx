@@ -106,28 +106,28 @@ export const Shipments = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'delivered':
-        return 'bg-green-100 text-green-800';
+        return 'bg-green-900/30 text-green-400 border border-green-500/30';
       case 'in_transit':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-primary/20 text-primary border border-primary/30';
       case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-yellow-900/30 text-yellow-400 border border-yellow-500/30';
       case 'cancelled':
-        return 'bg-red-100 text-red-800';
+        return 'bg-red-900/30 text-red-400 border border-red-500/30';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-background-lighter text-text-muted border border-primary/20';
     }
   };
 
   if (loading) {
-    return <div className="text-center py-12">Loading shipments...</div>;
+    return <div className="text-center py-12 text-text">Loading shipments...</div>;
   }
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 sm:mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Shipments</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-text">Shipments</h1>
+          <p className="text-sm sm:text-base text-text-muted mt-1">
             {userRole.role === 'Super_Admin' && 'Viewing all shipments across all MSMEs'}
             {userRole.role === 'Admin' && 'Viewing shipments for your MSME'}
             {userRole.role === 'MSME_Seller' && 'Viewing shipments you created'}
@@ -137,49 +137,50 @@ export const Shipments = () => {
         {userRole.canCreateShipments && (
           <Button onClick={() => setIsCreateModalOpen(true)}>
             <Package className="h-4 w-4 mr-2" />
-            New Shipment
+            <span className="hidden sm:inline">New Shipment</span>
+            <span className="sm:hidden">New</span>
           </Button>
         )}
       </div>
 
-      <div className="grid gap-6">
+      <div className="grid gap-4 sm:gap-6">
         {filteredShipments.map((shipment) => (
           <Card key={shipment.id}>
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center space-x-3 mb-4">
-                    <Package className="h-5 w-5 text-blue-600" />
-                    <h3 className="text-lg font-semibold text-gray-900">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4">
+                    <Package className="h-5 w-5 text-primary flex-shrink-0" />
+                    <h3 className="text-base sm:text-lg font-semibold text-text truncate">
                       {shipment.tracking_number}
                     </h3>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(shipment.status)}`}>
+                    <span className={`px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(shipment.status)}`}>
                       {shipment.status.replace('_', ' ').toUpperCase()}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                     <div className="flex items-start space-x-2">
-                      <MapPin className="h-4 w-4 text-gray-400 mt-1" />
-                      <div>
-                        <p className="text-sm font-medium text-gray-700">Origin</p>
-                        <p className="text-sm text-gray-600">Warehouse #{shipment.origin_warehouse_id}</p>
+                      <MapPin className="h-4 w-4 text-text-muted mt-1 flex-shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-sm font-medium text-text">Origin</p>
+                        <p className="text-xs sm:text-sm text-text-muted truncate">Warehouse #{shipment.origin_warehouse_id}</p>
                       </div>
                     </div>
 
                     <div className="flex items-start space-x-2">
-                      <MapPin className="h-4 w-4 text-gray-400 mt-1" />
-                      <div>
-                        <p className="text-sm font-medium text-gray-700">Destination</p>
-                        <p className="text-sm text-gray-600">Warehouse #{shipment.destination_warehouse_id}</p>
+                      <MapPin className="h-4 w-4 text-text-muted mt-1 flex-shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-sm font-medium text-text">Destination</p>
+                        <p className="text-xs sm:text-sm text-text-muted truncate">Warehouse #{shipment.destination_warehouse_id}</p>
                       </div>
                     </div>
 
                     <div className="flex items-start space-x-2">
-                      <Clock className="h-4 w-4 text-gray-400 mt-1" />
-                      <div>
-                        <p className="text-sm font-medium text-gray-700">Estimated Delivery</p>
-                        <p className="text-sm text-gray-600">
+                      <Clock className="h-4 w-4 text-text-muted mt-1 flex-shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-sm font-medium text-text">Estimated Delivery</p>
+                        <p className="text-xs sm:text-sm text-text-muted">
                           {new Date(shipment.estimated_delivery).toLocaleDateString()}
                         </p>
                       </div>
@@ -187,26 +188,26 @@ export const Shipments = () => {
                   </div>
 
                   {shipment.current_location && (
-                    <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-                      <p className="text-sm text-blue-900">
+                    <div className="mt-4 p-3 bg-primary/10 border border-primary/30 rounded-lg">
+                      <p className="text-xs sm:text-sm text-text">
                         <span className="font-medium">Current Location:</span> {shipment.current_location}
                       </p>
                     </div>
                   )}
                 </div>
 
-                <div className="flex gap-2 ml-4">
+                <div className="flex lg:flex-col gap-2">
                   {userRole.canEditShipments && (
-                    <Button variant="outline" size="sm" onClick={() => openEditModal(shipment)}>
+                    <Button variant="outline" size="sm" onClick={() => openEditModal(shipment)} className="flex-1 lg:flex-none">
                       <Edit className="h-4 w-4" />
                     </Button>
                   )}
                   {userRole.canDeleteShipments && (
-                    <Button variant="danger" size="sm" onClick={() => openDeleteModal(shipment)}>
+                    <Button variant="danger" size="sm" onClick={() => openDeleteModal(shipment)} className="flex-1 lg:flex-none">
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   )}
-                  <Button variant="outline" size="sm" onClick={() => window.location.href = '/tracking'}>
+                  <Button variant="outline" size="sm" onClick={() => window.location.href = '/tracking'} className="flex-1 lg:flex-none">
                     <Map className="h-4 w-4" />
                   </Button>
                 </div>
@@ -217,10 +218,10 @@ export const Shipments = () => {
 
         {filteredShipments.length === 0 && (
           <Card>
-            <CardContent className="p-12 text-center">
-              <Package className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No shipments yet</h3>
-              <p className="text-gray-600 mb-6">
+            <CardContent className="p-8 sm:p-12 text-center">
+              <Package className="h-12 w-12 sm:h-16 sm:w-16 text-text-muted mx-auto mb-4" />
+              <h3 className="text-base sm:text-lg font-semibold text-text mb-2">No shipments yet</h3>
+              <p className="text-sm sm:text-base text-text-muted mb-6">
                 {userRole.canCreateShipments
                   ? 'Get started by creating your first shipment'
                   : 'No shipments available for your role'}

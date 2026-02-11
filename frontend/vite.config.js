@@ -13,7 +13,7 @@ export default defineConfig({
         host: '0.0.0.0', // Allow access from network including ngrok
         allowedHosts: [
             'localhost',
-            '9891-103-177-237-130.ngrok-free.app'
+            'ba05-103-83-136-174.ngrok-free.app'
         ],
         proxy: {
             '/api': {

@@ -12,7 +12,7 @@ const addressSchema = Joi.object({
 
 // Register warehouse validation
 export const registerWarehouseSchema = Joi.object({
-  msmeId: Joi.string().uuid().required(),
+  msmeId: Joi.string().uuid().optional(), // Optional - will use user's msmeId if not provided
   name: Joi.string().max(200).required(),
   address: addressSchema.required(),
   capacity: Joi.object({

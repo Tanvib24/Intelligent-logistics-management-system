@@ -15,11 +15,25 @@ export const registerWarehouse = async (req: Request, res: Response): Promise<vo
   try {
     const authReq = req as AuthRequest;
     const user = authReq.user!;
-    const { msmeId, name, address, capacity, contactPerson, operatingHours } = req.body;
+    const { name, address, capacity, contactPerson, operatingHours } = req.body;
     
-    // Authorization: MSME_Seller can only register warehouses for their own MSME
-    if (user.role === UserRole.MSME_SELLER && user.msmeId !== msmeId) {
-      forbiddenError(res, 'Cannot register warehouse for another MSME');
+    // Use msmeId from request body if provided (for admins), otherwise use user's msmeId
+    let msmeId = req.body.msmeId;
+    
+    // For MSME_Seller, always use their own msmeId
+    if (user.role === UserRole.MSME_SELLER) {
+      msmeId = user.msmeId;
+    }
+    
+    // For Admin/Super_Admin, require msmeId in request body
+    if ((user.role === UserRole.ADMIN || user.role === UserRole.SUPER_ADMIN) && !msmeId) {
+      forbiddenError(res, 'msmeId is required for admin users');
+      return;
+    }
+    
+    // Ensure user has an msmeId
+    if (!msmeId) {
+      forbiddenError(res, 'User does not have an associated MSME');
       return;
     }
     

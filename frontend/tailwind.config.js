@@ -8,16 +8,31 @@ export default {
     extend: {
       colors: {
         primary: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          200: '#bae6fd',
-          300: '#7dd3fc',
-          400: '#38bdf8',
-          500: '#0ea5e9',
-          600: '#0284c7',
-          700: '#0369a1',
-          800: '#075985',
-          900: '#0c4a6e',
+          DEFAULT: '#FF9F1C', // Highlight color
+          50: '#FFF8ED',
+          100: '#FFEED4',
+          200: '#FFD9A8',
+          300: '#FFC271',
+          400: '#FFA338',
+          500: '#FF9F1C',
+          600: '#F07D00',
+          700: '#C75F02',
+          800: '#9E4A0B',
+          900: '#7F3E0C',
+        },
+        background: {
+          DEFAULT: '#FFF3E6', // Cream background
+          light: '#FFFBF5',
+          lighter: '#FFFFFF',
+        },
+        text: {
+          DEFAULT: '#2B1E14', // Dark brown text
+          muted: '#5D4A3A',
+          dark: '#1A1108',
+        },
+        card: {
+          DEFAULT: '#FFFBF5', // Light cream card background
+          light: '#FFFFFF',
         },
       },
     },

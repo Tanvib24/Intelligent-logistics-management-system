@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Package } from 'lucide-react';
 import { authService } from '../services/auth.service';
@@ -13,7 +13,7 @@ export const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
@@ -29,22 +29,22 @@ export const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center p-4 sm:p-6">
           <div className="flex justify-center mb-3 sm:mb-4">
-            <div className="bg-blue-600 p-3 sm:p-4 rounded-full">
-              <Package className="h-8 w-8 sm:h-10 sm:w-10 text-white" />
+            <div className="bg-primary p-3 sm:p-4 rounded-full shadow-lg">
+              <Package className="h-8 w-8 sm:h-10 sm:w-10 text-text-dark" />
             </div>
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">MSME Logistics</h1>
-          <p className="text-sm sm:text-base text-gray-600 mt-2">Sign in to your account</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-text">MSME Logistics</h1>
+          <p className="text-sm sm:text-base text-text-muted mt-2">Sign in to your account</p>
         </CardHeader>
         
         <CardContent className="p-4 sm:p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded-lg text-sm">
+              <div className="bg-red-900/30 border border-red-500/50 text-red-200 px-3 sm:px-4 py-2 sm:py-3 rounded-lg text-sm animate-slideUp">
                 {error}
               </div>
             )}
@@ -74,17 +74,31 @@ export const Login = () => {
               className="w-full text-sm sm:text-base py-2 sm:py-3"
               disabled={loading}
             >
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading ? (
+                <span className="flex items-center justify-center">
+                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  Signing in...
+                </span>
+              ) : (
+                'Sign In'
+              )}
             </Button>
           </form>
           
           <div className="mt-4 sm:mt-6 text-center">
-            <p className="text-xs sm:text-sm text-gray-600">
+            <p className="text-xs sm:text-sm text-text-muted">
               Need help? Contact your administrator
             </p>
           </div>
         </CardContent>
       </Card>
+      
+      <div className="absolute bottom-4 text-center w-full">
+        <p className="text-xs text-text-muted">© 2024 MSME Logistics Platform</p>
+      </div>
     </div>
   );
 };
