@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
-import { query } from '../config/database';
-import { comparePassword, hashPassword, generateToken, verifyToken } from '../utils/auth';
+import { authService, UserRole } from '../services/auth.service';
 import {
   successResponse,
   unauthorizedError,
@@ -8,218 +7,290 @@ import {
   internalError,
   errorResponse,
 } from '../utils/response';
-import { AuthRequest, User, JWTPayload } from '../types';
+import { AuthRequest } from '../types';
 
 // Register endpoint
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
     const { email, password, name, role = 'msme_owner' } = req.body;
     
-    // Check if user already exists
-    const existingUser = await query(
-      'SELECT user_id FROM core.users WHERE email = $1',
-      [email]
-    );
-    
-    if (existingUser.rows.length > 0) {
-      errorResponse(res, 'USER_EXISTS', 'User with this email already exists', 409);
-      return;
-    }
-    
-    // Hash password
-    const passwordHash = await hashPassword(password);
-    
     // Map frontend role to database role
-    const roleMapping: { [key: string]: string } = {
-      'msme_owner': 'MSME_Seller',
-      'driver': 'Driver',
-      'admin': 'Admin'
+    const roleMapping: { [key: string]: UserRole } = {
+      'msme_owner': UserRole.MSME_SELLER,
+      'msme_seller': UserRole.MSME_SELLER,
+      'msme_buyer': UserRole.MSME_BUYER,
+      'driver': UserRole.DRIVER,
+      'admin': UserRole.ADMIN,
     };
-    const dbRole = roleMapping[role] || 'MSME_Seller';
+    const userRole = roleMapping[role.toLowerCase()] || UserRole.MSME_SELLER;
     
-    // Insert new user with UUID generation
-    const result = await query(
-      `INSERT INTO core.users (user_id, email, password_hash, name, role, is_active, created_at, updated_at)
-       VALUES (gen_random_uuid(), $1, $2, $3, $4, true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-       RETURNING user_id, email, name, role, created_at`,
-      [email, passwordHash, name, dbRole]
-    );
-    
-    const user = result.rows[0];
-    
-    // Generate JWT token
-    const tokenPayload: JWTPayload = {
-      userId: user.user_id,
-      email: user.email,
-      role: user.role,
-    };
-    
-    const token = generateToken(tokenPayload);
-    const expiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(); // 8 hours
+    // Register user with Supabase Auth
+    const result = await authService.register({
+      email,
+      password,
+      name,
+      role: userRole,
+    });
     
     // Return response
     successResponse(res, {
-      token,
       user: {
-        userId: user.user_id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
+        id: result.user.id,
+        email: result.user.email,
+        name: result.profile.name,
+        role: result.profile.role,
       },
-      expiresAt,
+      session: {
+        access_token: result.session?.access_token,
+        refresh_token: result.session?.refresh_token,
+        expires_at: result.session?.expires_at,
+      },
     }, [], 201);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Register error:', error);
-    internalError(res, 'An error occurred during registration');
+    
+    if (error.message.includes('already registered')) {
+      errorResponse(res, 'USER_EXISTS', 'User with this email already exists', 409);
+    } else {
+      internalError(res, error.message || 'An error occurred during registration');
+    }
   }
 };
 
-// Login endpoint
+// Login endpoint (general)
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
     const { email, password } = req.body;
     
-    // Query user with optimized single query
-    const result = await query(
-      `SELECT user_id, email, password_hash, name, role, msme_id, driver_id, is_active
-       FROM core.users
-       WHERE email = $1`,
-      [email]
-    );
+    // Login with Supabase Auth
+    const result = await authService.login(email, password);
     
-    if (result.rows.length === 0) {
-      unauthorizedError(res, 'Email or password is incorrect');
-      return;
-    }
-    
-    const user = result.rows[0];
-    
-    // Check if account is active
-    if (!user.is_active) {
-      unauthorizedError(res, 'Account is inactive');
-      return;
-    }
-    
-    // Verify password
-    const isPasswordValid = await comparePassword(password, user.password_hash);
-    
-    if (!isPasswordValid) {
-      unauthorizedError(res, 'Email or password is incorrect');
-      return;
-    }
-    
-    // Update last login timestamp (fire and forget for performance)
-    query(
-      'UPDATE core.users SET last_login_at = CURRENT_TIMESTAMP WHERE user_id = $1',
-      [user.user_id]
-    ).catch(err => console.error('Failed to update last login:', err));
-    
-    // Generate JWT token
-    const tokenPayload: JWTPayload = {
-      userId: user.user_id,
-      email: user.email,
-      role: user.role,
-      ...(user.msme_id && { msmeId: user.msme_id }),
-      ...(user.driver_id && { driverId: user.driver_id }),
-    };
-    
-    const token = generateToken(tokenPayload);
-    const expiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(); // 8 hours
-    
-    // Return response
     successResponse(res, {
-      token,
       user: {
-        userId: user.user_id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        ...(user.msme_id && { msmeId: user.msme_id }),
-        ...(user.driver_id && { driverId: user.driver_id }),
+        id: result.user.id,
+        email: result.user.email,
+        name: result.profile.name,
+        role: result.profile.role,
       },
-      expiresAt,
+      session: {
+        access_token: result.session.access_token,
+        refresh_token: result.session.refresh_token,
+        expires_at: result.session.expires_at,
+      },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Login error:', error);
-    internalError(res, 'An error occurred during login');
+    unauthorizedError(res, error.message || 'Invalid credentials');
+  }
+};
+
+// Admin login endpoint
+export const loginAdmin = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { email, password } = req.body;
+    
+    const result = await authService.loginAdmin(email, password);
+    
+    successResponse(res, {
+      user: {
+        id: result.user.id,
+        email: result.user.email,
+        name: result.profile.name,
+        role: result.profile.role,
+      },
+      session: {
+        access_token: result.session.access_token,
+        refresh_token: result.session.refresh_token,
+        expires_at: result.session.expires_at,
+      },
+    });
+  } catch (error: any) {
+    console.error('Admin login error:', error);
+    unauthorizedError(res, error.message || 'Invalid admin credentials');
+  }
+};
+
+// Seller login endpoint
+export const loginSeller = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { email, password } = req.body;
+    
+    const result = await authService.loginSeller(email, password);
+    
+    successResponse(res, {
+      user: {
+        id: result.user.id,
+        email: result.user.email,
+        name: result.profile.name,
+        role: result.profile.role,
+      },
+      session: {
+        access_token: result.session.access_token,
+        refresh_token: result.session.refresh_token,
+        expires_at: result.session.expires_at,
+      },
+    });
+  } catch (error: any) {
+    console.error('Seller login error:', error);
+    unauthorizedError(res, error.message || 'Invalid seller credentials');
+  }
+};
+
+// Buyer login endpoint
+export const loginBuyer = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { email, password } = req.body;
+    
+    const result = await authService.loginBuyer(email, password);
+    
+    successResponse(res, {
+      user: {
+        id: result.user.id,
+        email: result.user.email,
+        name: result.profile.name,
+        role: result.profile.role,
+      },
+      session: {
+        access_token: result.session.access_token,
+        refresh_token: result.session.refresh_token,
+        expires_at: result.session.expires_at,
+      },
+    });
+  } catch (error: any) {
+    console.error('Buyer login error:', error);
+    unauthorizedError(res, error.message || 'Invalid buyer credentials');
+  }
+};
+
+// Driver login endpoint
+export const loginDriver = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { email, password } = req.body;
+    
+    const result = await authService.loginDriver(email, password);
+    
+    successResponse(res, {
+      user: {
+        id: result.user.id,
+        email: result.user.email,
+        name: result.profile.name,
+        role: result.profile.role,
+      },
+      session: {
+        access_token: result.session.access_token,
+        refresh_token: result.session.refresh_token,
+        expires_at: result.session.expires_at,
+      },
+    });
+  } catch (error: any) {
+    console.error('Driver login error:', error);
+    unauthorizedError(res, error.message || 'Invalid driver credentials');
   }
 };
 
 // Refresh token endpoint
 export const refreshToken = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { token } = req.body;
+    const { refresh_token } = req.body;
     
-    // Verify existing token
-    const payload = verifyToken(token);
-    
-    // Generate new token with same payload
-    const newToken = generateToken({
-      userId: payload.userId,
-      email: payload.email,
-      role: payload.role,
-      ...(payload.msmeId && { msmeId: payload.msmeId }),
-      ...(payload.driverId && { driverId: payload.driverId }),
-    });
-    
-    const expiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
+    const result = await authService.refreshToken(refresh_token);
     
     successResponse(res, {
-      token: newToken,
-      expiresAt,
+      session: {
+        access_token: result.session.access_token,
+        refresh_token: result.session.refresh_token,
+        expires_at: result.session.expires_at,
+      },
     });
-  } catch (error) {
-    unauthorizedError(res, 'Invalid or expired token');
+  } catch (error: any) {
+    unauthorizedError(res, error.message || 'Invalid or expired token');
   }
 };
 
-// Logout endpoint (client-side token removal, server-side blacklist optional)
+// Logout endpoint
 export const logout = async (req: Request, res: Response): Promise<void> => {
-  // In a production system, you would add the token to a blacklist (Redis)
-  // For now, we just return success and let client remove the token
-  successResponse(res, {
-    message: 'Successfully logged out',
-  });
+  try {
+    await authService.logout();
+    
+    successResponse(res, {
+      message: 'Successfully logged out',
+    });
+  } catch (error: any) {
+    console.error('Logout error:', error);
+    internalError(res, error.message || 'An error occurred during logout');
+  }
 };
 
 // Get current user profile
 export const getCurrentUser = async (req: Request, res: Response): Promise<void> => {
   try {
     const authReq = req as AuthRequest;
-    const userId = authReq.user?.userId;
+    const authHeader = req.headers.authorization;
     
-    if (!userId) {
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
       unauthorizedError(res, 'Authentication required');
       return;
     }
     
-    // Query user profile with optimized single query
-    const result = await query(
-      `SELECT user_id, email, name, role, msme_id, driver_id, created_at, last_login_at
-       FROM core.users
-       WHERE user_id = $1`,
-      [userId]
-    );
+    const accessToken = authHeader.substring(7);
+    const result = await authService.getCurrentUser(accessToken);
     
-    if (result.rows.length === 0) {
-      notFoundError(res, 'User not found');
+    successResponse(res, {
+      user: {
+        id: result.user.id,
+        email: result.user.email,
+        name: result.profile.name,
+        role: result.profile.role,
+      },
+      profile: result.profile,
+    });
+  } catch (error: any) {
+    console.error('Get current user error:', error);
+    unauthorizedError(res, error.message || 'Invalid or expired token');
+  }
+};
+
+// Send password reset email
+export const forgotPassword = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { email } = req.body;
+    
+    await authService.sendPasswordResetEmail(email);
+    
+    successResponse(res, {
+      message: 'Password reset email sent',
+    });
+  } catch (error: any) {
+    console.error('Forgot password error:', error);
+    // Don't reveal if email exists or not for security
+    successResponse(res, {
+      message: 'If the email exists, a password reset link has been sent',
+    });
+  }
+};
+
+// Update password
+export const updatePassword = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const authReq = req as AuthRequest;
+    const { new_password } = req.body;
+    const authHeader = req.headers.authorization;
+    
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      unauthorizedError(res, 'Authentication required');
       return;
     }
     
-    const user = result.rows[0];
+    const accessToken = authHeader.substring(7);
+    const result = await authService.getCurrentUser(accessToken);
+    
+    await authService.updatePassword(result.user.id, new_password);
     
     successResponse(res, {
-      userId: user.user_id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      ...(user.msme_id && { msmeId: user.msme_id }),
-      ...(user.driver_id && { driverId: user.driver_id }),
-      createdAt: user.created_at,
-      lastLoginAt: user.last_login_at,
+      message: 'Password updated successfully',
     });
-  } catch (error) {
-    console.error('Get current user error:', error);
-    internalError(res, 'An error occurred while fetching user profile');
+  } catch (error: any) {
+    console.error('Update password error:', error);
+    internalError(res, error.message || 'An error occurred while updating password');
   }
 };

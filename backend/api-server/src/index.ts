@@ -4,7 +4,7 @@ dotenv.config();
 
 import { createServer } from 'http';
 import app from './app';
-import { testConnection, closePool } from './config/database';
+import { testSupabaseConnection } from './config/supabase';
 import { websocketService } from './services/websocket.service';
 
 const PORT = process.env.PORT || 3000;
@@ -12,12 +12,14 @@ const PORT = process.env.PORT || 3000;
 // Start server
 const startServer = async () => {
   try {
-    // Test database connection
-    const dbConnected = await testConnection();
+    // Test Supabase connection only (no PostgreSQL)
+    console.log('🔄 Testing Supabase connection...');
+    const supabaseConnected = await testSupabaseConnection();
     
-    if (!dbConnected) {
-      console.error('Failed to connect to database. Exiting...');
-      process.exit(1);
+    if (supabaseConnected) {
+      console.log('✅ Database: Supabase (REST API + Auth)');
+    } else {
+      console.log('⚠️  Supabase connection had warnings, but continuing...');
     }
     
     // Create HTTP server
@@ -43,8 +45,7 @@ const startServer = async () => {
         await websocketService.close();
         console.log('WebSocket server closed');
         
-        await closePool();
-        console.log('Database connections closed');
+        console.log('Supabase connections closed');
         
         process.exit(0);
       });

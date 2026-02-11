@@ -75,11 +75,11 @@ export class WebSocketService {
       transports: ['websocket', 'polling'],
     });
     
-    // Set up Redis adapter for horizontal scaling
-    if (process.env.REDIS_HOST) {
+    // Set up Redis adapter for horizontal scaling (optional)
+    if (process.env.REDIS_HOST && process.env.REDIS_HOST !== 'localhost') {
       try {
         this.pubClient = new Redis({
-          host: process.env.REDIS_HOST || 'localhost',
+          host: process.env.REDIS_HOST,
           port: parseInt(process.env.REDIS_PORT || '6379'),
           password: process.env.REDIS_PASSWORD,
         });
@@ -93,6 +93,8 @@ export class WebSocketService {
         console.error('Failed to configure Redis adapter:', error);
         console.log('Socket.IO will run without Redis adapter');
       }
+    } else {
+      console.log('Socket.IO running without Redis (single instance mode)');
     }
     
     // Set up authentication middleware
