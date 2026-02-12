@@ -19,12 +19,18 @@ export const Login = () => {
     setLoading(true);
 
     try {
-      await authService.login({ email, password });
+      const authData = await authService.login({ email, password });
+      console.log('Login successful, token saved');
+      console.log('Token in localStorage:', localStorage.getItem('token')?.substring(0, 20));
+      console.log('Token in sessionStorage:', sessionStorage.getItem('token')?.substring(0, 20));
+      
+      // Small delay to ensure storage is committed
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       // Force a page reload to ensure App.tsx picks up the new user state
       window.location.href = '/';
     } catch (err: any) {
       setError(err.response?.data?.message || 'Login failed. Please try again.');
-    } finally {
       setLoading(false);
     }
   };

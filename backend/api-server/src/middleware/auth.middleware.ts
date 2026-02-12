@@ -2,13 +2,15 @@ import { Request, Response, NextFunction } from 'express';
 import { verifyToken } from '../utils/auth';
 import { unauthorizedError, forbiddenError } from '../utils/response';
 import { AuthRequest, UserRole } from '../types';
+import { supabaseAdmin } from '../config/supabase';
+import { pool } from '../config/database';
 
-// Authenticate JWT token
-export const authenticate = (
+// Authenticate JWT token (Supabase Auth)
+export const authenticate = async (
   req: Request,
   res: Response,
   next: NextFunction
-): void => {
+): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;
     
@@ -18,12 +20,54 @@ export const authenticate = (
     }
     
     const token = authHeader.substring(7);
-    const payload = verifyToken(token);
     
-    // Attach user to request
-    (req as AuthRequest).user = payload;
-    next();
+    // Verify token with Supabase
+    const { data: { user }, error } = await supabaseAdmin.auth.getUser(token);
+    
+    if (error || !user) {
+      unauthorizedError(res, 'Invalid or expired token');
+      return;
+    }
+    
+    // Get user profile from database with error handling
+    try {
+      const result = await pool.query(
+        'SELECT id, email, name, role, msme_id FROM public.users WHERE id = $1',
+        [user.id]
+      );
+      
+      if (result.rows.length === 0) {
+        unauthorizedError(res, 'User profile not found');
+        return;
+      }
+      
+      const profile = result.rows[0];
+      
+      // Attach user to request
+      (req as AuthRequest).user = {
+        id: profile.id,
+        email: profile.email,
+        role: profile.role,
+        msmeId: profile.msme_id,
+      };
+      
+      next();
+    } catch (dbError) {
+      console.error('Database connection error:', dbError);
+      // If database is unreachable, use Supabase user data as fallback
+      console.warn('Using Supabase user data as fallback due to database connection issue');
+      
+      (req as AuthRequest).user = {
+        id: user.id,
+        email: user.email || '',
+        role: (user.user_metadata?.role || 'MSME_Seller') as UserRole,
+        msmeId: user.user_metadata?.msme_id,
+      };
+      
+      next();
+    }
   } catch (error) {
+    console.error('Authentication error:', error);
     unauthorizedError(res, 'Invalid or expired token');
   }
 };

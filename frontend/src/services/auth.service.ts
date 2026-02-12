@@ -32,9 +32,16 @@ export const authService = {
     const response = await api.post('/auth/login', credentials);
     // Backend wraps response in { success: true, data: {...}, timestamp: ... }
     const authData = response.data.data || response.data;
+    
     if (authData.session?.access_token) {
-      localStorage.setItem('token', authData.session.access_token);
-      localStorage.setItem('user', JSON.stringify(authData.user));
+      // Save to both localStorage and sessionStorage for redundancy
+      const token = authData.session.access_token;
+      const userStr = JSON.stringify(authData.user);
+      
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', userStr);
+      sessionStorage.setItem('token', token);
+      sessionStorage.setItem('user', userStr);
     }
     return authData;
   },
@@ -53,14 +60,16 @@ export const authService = {
   logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
   },
 
   getCurrentUser() {
-    const userStr = localStorage.getItem('user');
+    const userStr = localStorage.getItem('user') || sessionStorage.getItem('user');
     return userStr ? JSON.parse(userStr) : null;
   },
 
   isAuthenticated(): boolean {
-    return !!localStorage.getItem('token');
+    return !!(localStorage.getItem('token') || sessionStorage.getItem('token'));
   },
 };
