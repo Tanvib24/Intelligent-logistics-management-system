@@ -20,7 +20,8 @@ export const Login = () => {
 
     try {
       await authService.login({ email, password });
-      navigate('/');
+      // Force a page reload to ensure App.tsx picks up the new user state
+      window.location.href = '/';
     } catch (err: any) {
       setError(err.response?.data?.message || 'Login failed. Please try again.');
     } finally {

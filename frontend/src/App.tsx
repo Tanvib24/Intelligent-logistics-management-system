@@ -14,17 +14,57 @@ import { ToastContainer } from './components/ui/ToastContainer';
 import { toastService } from './services/toast.service';
 import { ToastData } from './components/ui/Toast';
 import { authService } from './services/auth.service';
+import { 
+  AdminDashboard, 
+  SuperAdminDashboard, 
+  MsmeSellerDashboard, 
+  MsmeBuyerDashboard, 
+  DriverDashboard 
+} from './dashboards';
+
+// Role-based dashboard component selector
+const RoleDashboard = () => {
+  const user = authService.getCurrentUser();
+  
+  switch (user?.role) {
+    case 'Driver':
+      return <DriverDashboard />;
+    case 'Admin':
+      return <AdminDashboard />;
+    case 'Super_Admin':
+      return <SuperAdminDashboard />;
+    case 'MSME_Seller':
+      return <MsmeSellerDashboard />;
+    case 'MSME_Buyer':
+      return <MsmeBuyerDashboard />;
+    default:
+      return <Dashboard />;
+  }
+};
 
 function App() {
   const [toasts, setToasts] = useState<ToastData[]>([]);
+  const [user, setUser] = useState(authService.getCurrentUser());
 
   useEffect(() => {
     const unsubscribe = toastService.subscribe(setToasts);
     return unsubscribe;
   }, []);
 
+  // Update user state when component mounts or when localStorage changes
+  useEffect(() => {
+    const handleStorageChange = () => {
+      setUser(authService.getCurrentUser());
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
+
   // Check if user is a driver
-  const user = authService.getCurrentUser();
   const isDriver = user?.role === 'Driver';
 
   return (
@@ -43,7 +83,7 @@ function App() {
               </ProtectedRoute>
             }
           >
-            <Route index element={<Dashboard />} />
+            <Route index element={<RoleDashboard />} />
             {/* Redirect any other route to dashboard for drivers */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
@@ -57,7 +97,7 @@ function App() {
               </ProtectedRoute>
             }
           >
-            <Route index element={<Dashboard />} />
+            <Route index element={<RoleDashboard />} />
             <Route path="shipments" element={<Shipments />} />
             <Route path="vehicles" element={<Vehicles />} />
             <Route path="drivers" element={<Drivers />} />

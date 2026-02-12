@@ -14,9 +14,6 @@ export const supabase: SupabaseClient = createClient(supabaseUrl, supabaseAnonKe
     persistSession: false,
     detectSessionInUrl: false,
   },
-  db: {
-    schema: 'public',
-  },
 });
 
 // Create admin client with service role key (for server-side operations)

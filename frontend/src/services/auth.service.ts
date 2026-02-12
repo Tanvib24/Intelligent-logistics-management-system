@@ -13,13 +13,17 @@ export interface RegisterData {
 }
 
 export interface AuthResponse {
-  token: string;
   user: {
-    id: number;
+    id: string;
     email: string;
     name: string;
     role: string;
     msmeId?: string;
+  };
+  session: {
+    access_token: string;
+    refresh_token: string;
+    expires_at: number;
   };
 }
 
@@ -28,8 +32,8 @@ export const authService = {
     const response = await api.post('/auth/login', credentials);
     // Backend wraps response in { success: true, data: {...}, timestamp: ... }
     const authData = response.data.data || response.data;
-    if (authData.token) {
-      localStorage.setItem('token', authData.token);
+    if (authData.session?.access_token) {
+      localStorage.setItem('token', authData.session.access_token);
       localStorage.setItem('user', JSON.stringify(authData.user));
     }
     return authData;
@@ -39,8 +43,8 @@ export const authService = {
     const response = await api.post('/auth/register', data);
     // Backend wraps response in { success: true, data: {...}, timestamp: ... }
     const authData = response.data.data || response.data;
-    if (authData.token) {
-      localStorage.setItem('token', authData.token);
+    if (authData.session?.access_token) {
+      localStorage.setItem('token', authData.session.access_token);
       localStorage.setItem('user', JSON.stringify(authData.user));
     }
     return authData;

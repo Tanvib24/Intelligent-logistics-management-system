@@ -251,6 +251,7 @@ export const db = {
   warehouses: {
     async create(warehouseData: any) {
       const { data, error } = await supabase
+        .schema('warehouse')
         .from('warehouses')
         .insert([warehouseData])
         .select()
@@ -262,6 +263,7 @@ export const db = {
 
     async findById(warehouseId: string) {
       const { data, error } = await supabase
+        .schema('warehouse')
         .from('warehouses')
         .select('*')
         .eq('warehouse_id', warehouseId)
@@ -272,7 +274,7 @@ export const db = {
     },
 
     async list(filters?: any) {
-      let query = supabase.from('warehouses').select('*');
+      let query = supabase.schema('warehouse').from('warehouses').select('*');
       
       if (filters) {
         Object.keys(filters).forEach(key => {
@@ -287,6 +289,7 @@ export const db = {
 
     async update(warehouseId: string, updates: any) {
       const { data, error } = await supabase
+        .schema('warehouse')
         .from('warehouses')
         .update(updates)
         .eq('warehouse_id', warehouseId)
